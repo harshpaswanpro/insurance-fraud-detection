@@ -1,0 +1,10 @@
+{
+  "roc_auc": 0.813,
+  "precision_fraud": 0.614,
+  "recall_fraud": 0.565,
+  "frauds_caught": 35,
+  "frauds_in_test": 62,
+  "test_size": 250,
+  "cv_auc_mean": 0.848,
+  "cv_auc_std": 0.013
+}
