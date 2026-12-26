@@ -8,7 +8,7 @@
 
 [![A dented car on a lift in a garage at night](assets/garage.jpg)](https://harshpaswanpro.github.io/insurance-fraud-detection/)
 
-Ten real claims roll into a garage. You see the damage, the amount, the hour and the witnesses. Pay, or investigate?
+Ten claims roll into a garage. You see the damage, the amount, the hour and the witnesses. Pay, or investigate?
 
 ## What I found
 
