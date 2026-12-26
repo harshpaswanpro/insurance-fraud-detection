@@ -1,137 +1,51 @@
-[README.md](https://github.com/user-attachments/files/36613216/README.md)
-<h1 align="center">🛡️ Insurance Claims Fraud Detection</h1>
+# Which dent lies?
 
-<p align="center">
-  An end-to-end machine-learning workflow that flags potentially fraudulent auto-insurance claims.
-</p>
+1,000 car insurance claims, 247 of them marked as fraud. An investigator has time for 276 visits. Which claims get one?
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/pandas-data%20wrangling-150458?logo=pandas&logoColor=white" alt="pandas">
-  <img src="https://img.shields.io/badge/scikit--learn-Random%20Forest-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
-  <img src="https://img.shields.io/badge/ROC--AUC-0.81%20(CV%200.85)-brightgreen" alt="ROC-AUC">
-</p>
+**Short answer: visit every claim with major damage. That finds 167 of 247 frauds. Machine learning finds 175, but only because it learned a quirk of this file. Without that clue it finds 145.**
 
----
+**[▶ Check ten claims](https://harshpaswanpro.github.io/insurance-fraud-detection/)** · **[See all my projects](https://harshpaswanpro.github.io/)**
 
-## 📌 Table of Contents
-1. [Overview](#-overview)
-2. [Key Results](#-key-results)
-3. [Project Structure](#-project-structure)
-4. [Dataset](#-dataset)
-5. [Methodology](#-methodology)
-6. [Visual Results](#-visual-results)
-7. [How to Run](#-how-to-run)
-8. [Limitations & Next Steps](#-limitations--next-steps)
+[![A dented car on a lift in a garage at night](assets/garage.jpg)](https://harshpaswanpro.github.io/insurance-fraud-detection/)
 
----
+Ten real claims roll into a garage. You see the damage, the amount, the hour and the witnesses. Pay, or investigate?
 
-## 🔎 Overview
-Insurance fraud is costly and hard to catch by manual review alone. This project builds a
-reproducible pipeline that cleans claims data, explores which claim characteristics are linked
-to fraud, and trains a **class-weighted Random Forest** to rank claims by fraud likelihood so
-investigators can prioritise their time.
+## What I found
 
-## 🏆 Key Results
-
-| Metric | Value |
+| Who gets the 276 visits | Frauds found, of 247 |
 |---|---|
-| Claims analysed | 1,000 (24.7% fraud) |
-| ROC-AUC (hold-out, 25% stratified split) | **0.81** |
-| 5-fold cross-validated ROC-AUC | **0.85 ± 0.01** |
-| Precision (fraud class) | **61%** |
-| Recall (fraud class) | **57%** — 35 of 62 test-set frauds caught |
+| Claims picked with closed eyes | about 68 |
+| The biggest claims | 83 |
+| **Every claim with major damage** | **167** |
+| Random forest, all fields | 175 |
+| Random forest, without the hobby field | 145 |
 
-**Business insights from EDA**
-- 🔴 **Major Damage** claims have a **60.5%** fraud rate vs. 6.7–12.9% for every other severity level.
-- 🚗 Collision claims run at **27–29%** fraud vs. under **10%** for parked-car and theft claims.
-- 💰 Incident severity and claim amounts (vehicle, property, total) rank among the top predictors.
+- **Claim size is a poor guide.** It hardly beats luck.
+- **One field does most of the work.** 60.5% of claims with major damage are marked as fraud, against 7% to 13% of the rest.
+- **The model leaned on hobbies.** 38 of 46 claimants who play chess are marked as fraud. That is a quirk of the file, not of chess players, so I would use the rule.
+- **The usual scores hide this.** The forest has a ROC AUC of 0.85 in five folds, which looks good on its own.
 
-## 📂 Project Structure
+## How it is built
 
-```text
-insurance-fraud-detection/
-├── data/
-│   └── insurance_claims.csv        # Raw dataset (1,000 claims, 39 columns)
-├── outputs/
-│   ├── eda_fraud_rates.png         # Fraud rate by severity & incident type
-│   ├── roc_curve.png               # ROC curve of the final model
-│   ├── confusion_matrix.png        # Test-set confusion matrix
-│   ├── feature_importance.png      # Top 15 predictors
-│   └── metrics.json                # Machine-readable evaluation metrics
-├── fraud_detection.py              # Full pipeline: clean → EDA → train → evaluate
-├── requirements.txt                # Python dependencies
-├── .gitignore
-└── README.md
+| Path | What it does |
+|---|---|
+| `checks.py` | Compares each way of choosing with the same number of visits, and picks the claims for the game |
+| `fraud_detection.py` | The first version: cleaning, charts, random forest, ROC curve |
+| `tests/` | Checks the numbers above and that every claim in the game is a real row |
+| `web/` | The 3D garage, written with three.js. The car and its dents are made in code |
+
+```
+pip install -r requirements.txt pytest
+python checks.py && pytest -q
+npm install && npm run build
 ```
 
-## 🗃️ Dataset
-- **Size:** 1,000 auto-insurance claims, 39 features, binary target `fraud_reported` (Y/N).
-- **Class balance:** 24.7% fraud, 75.3% legitimate (imbalanced).
-- **Source:** [mwitiderrick/insurancedata](https://github.com/mwitiderrick/insurancedata/blob/master/insurance_claims.csv)
-  (also published on Kaggle and Mendeley Data).
+Every claim is scored by a model that has not seen it (five folds).
 
-## ⚙️ Methodology
+## Be careful
 
-```mermaid
-flowchart LR
-    A[Raw claims CSV] --> B[Clean data<br/>'?' → Unknown]
-    B --> C[EDA<br/>fraud rate by segment]
-    C --> D[Feature prep<br/>drop ID/date cols<br/>one-hot encode]
-    D --> E[Stratified 75/25 split]
-    E --> F[Class-weighted<br/>Random Forest]
-    F --> G[Evaluate<br/>AUC · P/R · CV]
-    G --> H[Feature importance]
-```
+- This is a small practice dataset from Kaggle and its source is not documented. The strength of the damage rule may not hold for a real insurer.
+- In the game half of the claims are fraud. In the file it is one in four.
+- "Marked as fraud" is a label in the file. Nobody can check it here.
 
-1. **Clean** – treat `?` as an explicit `Unknown` category; drop stray empty columns.
-2. **EDA** – compare fraud rates across severity, incident type and collision type.
-3. **Feature preparation** – drop identifiers and dates (`policy_number`, `policy_bind_date`,
-   `incident_date`, `insured_zip`, `incident_location`), then one-hot encode categoricals.
-4. **Model** – `RandomForestClassifier(n_estimators=200, class_weight="balanced")` on a
-   stratified 75/25 split (`random_state=42`) to handle class imbalance.
-5. **Evaluate** – ROC-AUC, precision/recall on the fraud class, confusion matrix and
-   5-fold stratified cross-validation.
-
-## 📊 Visual Results
-
-### Exploratory Data Analysis
-![Fraud rate by severity and incident type](outputs/eda_fraud_rates.png)
-
-### Model Performance
-<p align="center">
-  <img src="outputs/roc_curve.png" width="46%" alt="ROC curve">
-  <img src="outputs/confusion_matrix.png" width="46%" alt="Confusion matrix">
-</p>
-
-### What Drives the Predictions?
-![Top 15 feature importances](outputs/feature_importance.png)
-
-## 🚀 How to Run
-
-```bash
-# 1. Clone
-git clone https://github.com/harshpaswanpro/insurance-claims-fraud-detection.git
-cd insurance-claims-fraud-detection
-
-# 2. Create a virtual environment
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Run the pipeline
-python fraud_detection.py
-```
-Charts and `metrics.json` are regenerated in `outputs/`.
-
-## ⚠️ Limitations & Next Steps
-- With only 1,000 rows, a single split is noisy (hold-out AUC ranges ~0.81–0.88 across random
-  seeds), so the cross-validated score is the more reliable estimate.
-- The dataset is a public teaching dataset; real-world fraud patterns and base rates will differ.
-- **Next steps:** threshold tuning to trade precision for recall, gradient boosting (XGBoost/LightGBM),
-  SHAP explanations, and cost-sensitive evaluation using claim amounts.
-
----
-<p align="center">Built by <a href="https://github.com/harshpaswanpro">Harsh Paswan</a></p>
+By Harsh Paswan.

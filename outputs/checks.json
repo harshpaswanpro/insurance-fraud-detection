@@ -1,0 +1,12 @@
+{
+ "claims": 1000,
+ "fraud": 247,
+ "checks": 276,
+ "by_size": 83,
+ "major": 167,
+ "model": 175,
+ "model_no_hobby": 145,
+ "chess": 46,
+ "chess_fraud": 38,
+ "luck": 68
+}
