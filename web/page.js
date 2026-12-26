@@ -1,7 +1,7 @@
 export default {
   slug: 'insurance-fraud-detection', title: 'Which dent lies?', h1: 'Which dent <em>lies?</em>', layout: '', start: 'Check ten claims', alt: 'A dented car on a lift in a small garage at night.',
   desc: '1,000 car insurance claims. One simple rule finds 167 frauds. Machine learning finds 175, thanks to a strange clue.',
-  intro: 'Ten real claims roll into your garage. Pay, or investigate? Then see how one simple rule compares with machine learning, and the odd thing the model had learned.',
+  intro: 'Ten claims roll into your garage. Pay, or investigate? Then see how one simple rule compares with machine learning, and the odd thing the model had learned.',
   src: '1,000 claims from a public practice dataset. 247 are marked as fraud.',
   theme: '--back:#0a0c10;--fog:7 9 13;--text:#f4f1ea;--soft:#b5b9c2;--panel:#12161df5;--btn:#2a3341;--go:#ffc01e;--goink:#1d1500;--hot:#e5412c;--mark:#ffc01e;--rail:#2b3240;--read:#ffd668;--bad:#ff7a5c;--dlg:#171c25;--hw:700;--ls:-.005em;--rad:4px;--h1:8vw;--h1m:16vw',
   css: '#intro h1{line-height:.9}#num{font-size:clamp(70px,9vw,136px)}',
